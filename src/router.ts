@@ -8,6 +8,7 @@ import BracketCreate from './views/bracket/BracketCreate.vue';
 import BracketManage from './views/bracket/BracketManage.vue';
 import ScoreboardView from './views/scoreboard/ScoreboardView.vue';
 import ScoreboardPlay from './views/scoreboard/ScoreboardPlay.vue';
+import ShareView from './views/ShareView.vue';
 
 const routes = [
   {
@@ -48,6 +49,11 @@ const routes = [
         return { name: 'bracket' };
       }
     },
+  },
+  {
+    path: '/share',
+    name: 'share',
+    component: ShareView,
   },
   {
     path: '/scoreboard',

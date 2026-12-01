@@ -2,6 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Restore Vue Router history URLs after GitHub Pages serves its 404 fallback.
+      const basePath = '%BASE_URL%'.replace(/\/$/, '');
+      const redirectedPath = new URLSearchParams(window.location.search).get('p');
+      if (redirectedPath) {
+        window.history.replaceState(null, '', basePath + redirectedPath);
+      }
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"

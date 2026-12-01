@@ -39,6 +39,30 @@
             <Icon name="monitor" :size="18" />
             <span>Scoreboard</span>
           </router-link>
+          <router-link to="/share">
+            <Icon name="share" :size="18" />
+            <span>Share App</span>
+          </router-link>
+          <button
+            v-if="!isInstalled"
+            class="install-link"
+            type="button"
+            @click="installOrShowHelp"
+          >
+            <Icon name="download" :size="18" />
+            <span>Install App</span>
+          </button>
+          <div v-if="installHelpOpen" class="install-help">
+            <p v-if="isIos">
+              To install, tap your browser's Share button, then choose
+              <strong>Add to Home Screen</strong>.
+            </p>
+            <p v-else>
+              To install, open your browser menu and choose
+              <strong>Install app</strong> or <strong>Add to Home screen</strong>,
+              if available.
+            </p>
+          </div>
         </slot>
       </nav>
     </aside>
@@ -51,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useBracketStore } from '../stores/bracket';
 
@@ -60,6 +84,64 @@ const bracketStore = useBracketStore();
 
 const contentRef = ref<HTMLElement | null>(null);
 const isOpen = ref(false);
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+const deferredInstallPrompt = ref<BeforeInstallPromptEvent | null>(null);
+const isInstalled = ref(false);
+const installHelpOpen = ref(false);
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+
+function onBeforeInstallPrompt(event: Event) {
+  event.preventDefault();
+  deferredInstallPrompt.value = event as BeforeInstallPromptEvent;
+}
+
+function onAppInstalled() {
+  isInstalled.value = true;
+  deferredInstallPrompt.value = null;
+  installHelpOpen.value = false;
+}
+
+async function installOrShowHelp() {
+  if (!deferredInstallPrompt.value) {
+    installHelpOpen.value = !installHelpOpen.value;
+    return;
+  }
+
+  try {
+    await deferredInstallPrompt.value.prompt();
+    const choice = await deferredInstallPrompt.value.userChoice;
+    if (choice.outcome === 'accepted') {
+      installHelpOpen.value = false;
+    }
+  } finally {
+    deferredInstallPrompt.value = null;
+  }
+}
+
+function onDisplayModeChange(event: MediaQueryListEvent) {
+  isInstalled.value = event.matches;
+}
+
+onMounted(() => {
+  isInstalled.value = standaloneQuery.matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+  window.addEventListener('appinstalled', onAppInstalled);
+  standaloneQuery.addEventListener('change', onDisplayModeChange);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+  window.removeEventListener('appinstalled', onAppInstalled);
+  standaloneQuery.removeEventListener('change', onDisplayModeChange);
+});
 
 function toggle() {
   isOpen.value = !isOpen.value;
@@ -79,6 +161,8 @@ const subTitle = computed(() => {
       const bracketName = bracketStore.currentBracket?.name;
       return `| ${bracketName ?? 'Bracket'}`;
     }
+    case 'share':
+      return '| Share App';
     default:
       return undefined;
   }
@@ -251,6 +335,36 @@ provide('scrollToBottom', scrollToBottom);
 .nav-links a.router-link-active {
   font-weight: bold;
   background: var(--accent-bg);
+}
+
+.install-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-h);
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.install-link:hover {
+  background: var(--accent-bg);
+}
+
+.install-help {
+  margin: 0 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 /* Content */
