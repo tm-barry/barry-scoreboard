@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BarryScoreboard</title>
+    <script>
+      // GitHub Pages does not natively support Vue Router history fallback.
+      const basePath = '/barry-scoreboard';
+      const route = window.location.pathname.startsWith(basePath)
+        ? window.location.pathname.slice(basePath.length)
+        : window.location.pathname;
+      const destination = route + window.location.search + window.location.hash;
+      window.location.replace(
+        basePath + '/?p=' + encodeURIComponent(destination || '/'),
+      );
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -2,6 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Restore Vue Router history URLs after GitHub Pages serves its 404 fallback.
+      const basePath = '/barry-scoreboard/'.replace(/\/$/, '');
+      const redirectedPath = new URLSearchParams(window.location.search).get('p');
+      if (redirectedPath) {
+        window.history.replaceState(null, '', basePath + redirectedPath);
+      }
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -22,8 +30,8 @@
       content="#0073cf"
     />
     <title>BarryScoreboard</title>
-    <script type="module" crossorigin src="/barry-scoreboard/assets/index-da8Id_d_.js"></script>
-    <link rel="stylesheet" crossorigin href="/barry-scoreboard/assets/index-oRuijSyM.css">
+    <script type="module" crossorigin src="/barry-scoreboard/assets/index-CrAHPoeT.js"></script>
+    <link rel="stylesheet" crossorigin href="/barry-scoreboard/assets/index-B3m2gvML.css">
   <link rel="manifest" href="/barry-scoreboard/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/barry-scoreboard/registerSW.js"></script></head>
   <body>
     <div id="app"></div>
